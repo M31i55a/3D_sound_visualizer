@@ -1,0 +1,345 @@
+:root{
+  --primary-color: #00f0ff;
+  --secondary-color: #ff00ff;
+  --accent-color: #00ff88;
+  --dark-bg: #0a0e27;
+  --darker-bg: #050810;
+  --card-bg: rgba(10, 14, 39, 0.8);
+  --text-primary: #e0e0ff;
+  --text-secondary: #b0b0ff;
+  --glow-cyan: 0 0 20px rgba(0, 240, 255, 0.5);
+  --glow-purple: 0 0 20px rgba(255, 0, 255, 0.5);
+  --glow-accent: 0 0 20px rgba(0, 255, 136, 0.5);
+  --shadowColorFaint: hsla(0, 0%, 0%, 0.2);
+}
+
+::selected{
+  color: var(--dark-bg);
+  background: var(--primary-color);
+}
+
+html, body{
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  background: var(--darker-bg);
+  background: linear-gradient(135deg, var(--darker-bg) 0%, #180a22 50%, var(--dark-bg) 100%);
+  color: var(--text-primary);
+  font-family: 'Saira', 'Arial', sans-serif;
+  position: relative;
+}
+
+*{
+  box-sizing: border-box;
+  transition: all 0.15s cubic-bezier(0.42, 0.54, 0.22, 1.26);
+}
+
+#canvas {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Upload Section */
+.upload-section {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+  pointer-events: none;
+}
+
+.upload-section.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#thefile {
+  width: 0.1px;
+  height: 0.1px;
+  opacity: 0;
+  overflow: hidden;
+  position: absolute;
+  z-index: 1;
+}
+
+.file-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 1.2rem 3rem;
+  border-radius: 50px;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: var(--dark-bg);
+  font-size: 1.3em;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  pointer-events: all;
+  border: 2px solid transparent;
+  overflow: hidden;
+  box-shadow: 
+    0 0 30px rgba(0, 240, 255, 0.6),
+    0 0 60px rgba(255, 0, 255, 0.3),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+  z-index: 101;
+}
+
+.file-btn::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color), var(--accent-color), var(--primary-color));
+  background-size: 300% 300%;
+  border-radius: 50px;
+  z-index: -1;
+  opacity: 0;
+  animation: gradientShift 3s ease infinite;
+}
+
+.file-btn:hover {
+  transform: translate(0, -5px) scale(1.05);
+  box-shadow: 
+    0 0 40px rgba(0, 240, 255, 0.8),
+    0 0 80px rgba(255, 0, 255, 0.4),
+    0 20px 40px rgba(0, 0, 0, 0.6);
+  letter-spacing: 2px;
+}
+
+.file-btn:active {
+  transform: translate(0, -2px) scale(1.02);
+  box-shadow: 
+    0 0 30px rgba(0, 240, 255, 0.6),
+    0 0 50px rgba(255, 0, 255, 0.2),
+    0 5px 15px rgba(0, 0, 0, 0.6);
+}
+
+.btn-text {
+  position: relative;
+  z-index: 1;
+}
+
+/* Player Container */
+.player-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0;
+  background: linear-gradient(180deg, rgba(10, 14, 39, 0) 0%, var(--card-bg) 30%, var(--dark-bg) 100%);
+  backdrop-filter: blur(10px);
+  transform: translateY(120px);
+  transition: transform 0.4s cubic-bezier(0.4, 0.0, 0.2, 1);
+  z-index: 50;
+}
+
+.player-container.active {
+  transform: translateY(0);
+}
+
+/* Audio Player Styling */
+audio {
+  width: 100%;
+  padding: 20px 15px;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+  accent-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+/* Custom audio player styling */
+audio::-webkit-media-controls-panel {
+  background-color: transparent;
+}
+
+audio::-webkit-media-controls-enclosure {
+  background-color: transparent;
+}
+
+audio::-webkit-media-controls-mute-button {
+  filter: saturate(1.5) brightness(1.2);
+  accent-color: var(--primary-color);
+}
+
+audio::-webkit-media-controls-play-button {
+  filter: saturate(1.5) brightness(1.2);
+  accent-color: var(--primary-color);
+  width: 25px;
+  height: 25px;
+}
+
+audio::-webkit-media-controls-timeline-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+audio::-webkit-media-controls-timeline {
+  flex: 1;
+  height: 6px;
+  background: linear-gradient(90deg, #ff00ff, #00f0ff, #00ff88, #00f0ff);
+  background-size: 200% 100%;
+  border-radius: 3px;
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.6), 0 0 25px rgba(255, 0, 255, 0.4);
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+audio::-webkit-media-controls-timeline::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #00f0ff, #0080ff);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.8), 0 0 20px rgba(0, 240, 255, 0.5);
+  cursor: pointer;
+  border: 2px solid rgba(0, 240, 255, 0.8);
+}
+
+audio::-moz-range-track {
+  background: linear-gradient(90deg, #ff00ff, #00f0ff, #00ff88, #00f0ff);
+  height: 6px;
+  border-radius: 3px;
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+}
+
+audio::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #00f0ff, #0080ff);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
+  border: 2px solid rgba(0, 240, 255, 0.8);
+  cursor: pointer;
+}
+
+audio::-webkit-media-controls-time-remaining-display,
+audio::-webkit-media-controls-current-time-display {
+  color: var(--primary-color);
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+  font-weight: 600;
+  font-size: 0.9em;
+}
+
+audio::-webkit-media-controls-volume-slider {
+  width: 80px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+  border-radius: 2px;
+}
+
+audio::-webkit-media-controls-volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.8);
+  cursor: pointer;
+}
+
+/* Animation */
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(0, 240, 255, 0.8);
+  }
+}
+
+/* Utility Classes */
+.file-btn.normal {
+  position: fixed;
+  top: auto;
+  left: 20px;
+  bottom: 100px;
+  transform: none !important;
+  padding: 0.8rem 1.8rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  pointer-events: all;
+  z-index: 101;
+}
+
+.file-btn.normal:hover {
+  transform: scale(1.08) !important;
+  bottom: 105px !important;
+}
+
+#content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* lil-gui Styling */
+.lil-gui {
+  background-color: rgba(10, 14, 39, 0.95) !important;
+  box-shadow: 0 0 30px rgba(0, 240, 255, 0.3) !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(0, 240, 255, 0.4) !important;
+  --text-color: var(--text-primary) !important;
+  --widget-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.lil-gui > .title {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(255, 0, 255, 0.2)) !important;
+  color: var(--primary-color) !important;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.5) !important;
+}
+
+.lil-gui .controller {
+  border-bottom: 1px solid rgba(0, 240, 255, 0.1) !important;
+}
+
+.lil-gui .controller > label {
+  color: var(--text-primary) !important;
+}
+
+.lil-gui button {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)) !important;
+  color: var(--dark-bg) !important;
+  border: 1px solid rgba(0, 240, 255, 0.4) !important;
+  border-radius: 4px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.3) !important;
+  transition: all 0.3s ease !important;
+}
+
+.lil-gui button:hover {
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.6) !important;
+  background: linear-gradient(135deg, var(--secondary-color), var(--primary-color)) !important;
+}
+
+.lil-gui button:active {
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.4) !important;
+}
+
+.lil-gui input[type="color"] {
+  border-radius: 4px !important;
+  border: 1px solid rgba(0, 240, 255, 0.4) !important;
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.2) !important;
+}
